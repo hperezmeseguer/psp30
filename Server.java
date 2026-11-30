@@ -10,12 +10,15 @@ import java.io.IOException;
 public class Server {
 
     public Random random;
-    public int numSecreto;
+    public int record;
+    public String nombreJugadorRecord;
 
     // Constructor que recibe el objeto Random
     public Server(Random random){
 
         this.random = random;
+        this.record = 0;
+        this.nombreJugadorRecord = "";
     }
 
 

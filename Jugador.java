@@ -1,9 +1,11 @@
+
 import java.util.Random;
 import java.net.Socket;
 import java.io.BufferedReader;
 import java.io.PrintWriter;
 import java.io.InputStreamReader;
 import java.io.IOException;
+
 
 public class Jugador extends Thread {
 
@@ -12,113 +14,144 @@ public class Jugador extends Thread {
     public int numSecreto;
     public int intentos;
     public String nombre;
-    
+
+    // Constructor que recibe la conexión y el objeto Random
     public Jugador(Socket conexion, Random random){
 
         this.conexion = conexion;
         this.random = random;
+
+        // Generamos un número secreto entre 1 y 100
         this.numSecreto = random.nextInt(100) + 1;
+
+        // Inicializamos el contador de intentos y el nombre
         this.intentos = 0;
         this.nombre = "";
     }
 
-        public void run(){
 
-            try{
+    // Método que gestiona la partida de cada jugador
+    public void run(){
 
-                BufferedReader entrada = new BufferedReader(new InputStreamReader(conexion.getInputStream()));
+        try{
 
-                PrintWriter salida = new PrintWriter(conexion.getOutputStream(), true);
+            // Flujo para recibir mensajes del cliente
+            BufferedReader entrada = new BufferedReader(new InputStreamReader(conexion.getInputStream()));
 
-                String mensajes;
-                boolean jugadorIdentificado = false;
+            // Flujo para enviar respuestas al cliente
+            // El true permite enviar cada mensaje automáticamente
+            PrintWriter salida = new PrintWriter(conexion.getOutputStream(), true);
 
-                while ((mensajes = entrada.readLine()) != null){
+            String mensajes;
 
-                    if (!jugadorIdentificado){
+            // Variable para comprobar si el jugador se ha identificado
+            boolean jugadorIdentificado = false;
 
-                        if (mensajes.startsWith("HOLA ")){
+            // Leemos los mensajes del cliente mientras siga conectado
+            while ((mensajes = entrada.readLine()) != null){
 
-                            String partes[] = mensajes.split(" ");
+                // Comprobamos si el jugador todavía no se ha identificado
+                if (!jugadorIdentificado){
+
+                    // El primer mensaje debe comenzar por HOLA
+                    if (mensajes.startsWith("HOLA ")){
+
+                        // Separamos el mensaje para obtener el nombre
+                        String partes[] = mensajes.split(" ");
+
+                        // Comprobamos que se haya introducido un nombre
+                        if (partes.length == 2 && !partes[1].equals("")){
+
+                            // Guardamos el nombre del jugador
                             nombre = partes[1];
 
-                            if (nombre.equals("")){
+                            // Indicamos que el jugador ya está identificado
+                            jugadorIdentificado = true;
 
-                                salida.println("ERR Comando no válido");
-
-                            } else {
-
-                                jugadorIdentificado = true;
-
-                                salida.println("OK Hola, " + nombre);
-                            }
+                            salida.println("OK Hola, " + nombre);
 
                         } else {
 
-                            salida.println("ERR Identificate con HOLA");
+                            salida.println("ERR Comando no válido");
                         }
 
                     } else {
 
-                        if (mensajes.equalsIgnoreCase("ADIOS")){
-                            
-                            salida.println("OK Hasta luego");
+                        salida.println("ERR Identificate con HOLA");
+                    }
 
-                            break;
+                } else {
 
-                        } else if (mensajes.equalsIgnoreCase("RECORD")){
+                    // Comprobamos si el jugador quiere terminar la partida
+                    if (mensajes.equalsIgnoreCase("ADIOS")){
 
-                            salida.println(Server.consultarRecord());
+                        salida.println("OK Hasta luego");
 
-                        } else {
+                        break;
 
-                            int numeroRecibido;
+                    // Comprobamos si quiere consultar el récord
+                    } else if (mensajes.equalsIgnoreCase("RECORD")){
 
-                            try {
-                                
-                                numeroRecibido = Integer.parseInt(mensajes);
+                        salida.println(Server.consultarRecord());
 
-                            } catch (NumberFormatException e){
+                    } else {
 
-                                salida.println("ERR Comando no válido");
+                        int numeroRecibido;
 
-                                continue;
-                            }
+                        // Intentamos convertir el mensaje recibido en un número entero
+                        try{
 
-                            if (numeroRecibido < 1 || numeroRecibido > 100){
+                            // Convertimos el mensaje a int
+                            numeroRecibido = Integer.parseInt(mensajes);
+
+                        } catch (NumberFormatException e){
+
+                            // Si no es un número, enviamos un mensaje de error
+                            salida.println("ERR Comando no válido");
+
+                            continue;
+                        }
+
+                        // Comprobamos que el número esté entre 1 y 100
+                        if (numeroRecibido < 1 || numeroRecibido > 100){
 
                             salida.println("ERR Comando no válido");
 
                             continue;
                         }
 
-                            intentos ++;
+                        // Aumentamos el contador de intentos válidos
+                        intentos++;
 
-                            if (numeroRecibido < numSecreto){
+                        // Si el número recibido es menor que el secreto
+                        if (numeroRecibido < numSecreto){
 
                             salida.println("MAYOR");
 
-                       
-                            } else if (numeroRecibido > numSecreto) {
+                        // Si el número recibido es mayor que el secreto
+                        } else if (numeroRecibido > numSecreto) {
 
-                                salida.println("MENOR");
+                            salida.println("MENOR");
 
-                            } else {
+                        // Si ninguna condición anterior se cumple, el número es correcto
+                        } else {
 
-                                Server.actualizarRecord(intentos, nombre);
+                            // Actualizamos el récord del servidor
+                            Server.actualizarRecord(intentos, nombre);
 
-                                salida.println("ACIERTO en " + intentos + " intentos");
+                            salida.println("ACIERTO en " + intentos + " intentos");
 
-                                break;
-                            }
-
+                            break;
+                        }
                     }
                 }
-
             }
-            
+
+            // Cerramos la conexión del jugador
             conexion.close();
 
+        // Controlamos posibles errores durante la comunicación con el cliente
         } catch (IOException e){}
     }
+
 }

@@ -1,17 +1,14 @@
 import java.util.Random;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.io.BufferedReader;
-import java.io.PrintWriter;
-import java.io.InputStreamReader;
 import java.io.IOException;
 
 
 public class Server {
 
     public Random random;
-    public int record;
-    public String nombreJugadorRecord;
+    public static int record;
+    public static String nombreJugadorRecord;
 
     // Constructor que recibe el objeto Random
     public Server(Random random){
@@ -32,7 +29,7 @@ public class Server {
 
                 Socket conexion = server.accept();
 
-                Jugador jugador = new Jugador (conexion, random);
+                Jugador jugador = new Jugador(conexion, random);
 
                 jugador.start();
             }
@@ -41,6 +38,25 @@ public class Server {
 
             System.out.println("Error al iniciar el servidor");
         }         
+    }
+
+    public static synchronized void actualizarRecord(int intentos, String nombre){
+
+        if (record == 0 || intentos < record) {
+
+            record = intentos;
+            nombreJugadorRecord = nombre;
+        }
+    }
+
+    public static synchronized String consultarRecord(){
+
+        if (record == 0) {
+
+            return "OK Todavia no hay record";
+        }
+
+        return "OK Record: " + record + " intentos (" + nombreJugadorRecord + ")";
     }
 
     // Método main

@@ -33,8 +33,92 @@ public class Jugador extends Thread {
                 String mensajes;
                 boolean jugadorIdentificado = false;
 
-            } catch ()
-        }
-    
-    
+                while ((mensajes = entrada.readLine()) != null){
+
+                    if (!jugadorIdentificado){
+
+                        if (mensajes.startsWith("HOLA ")){
+
+                            String partes[] = mensajes.split(" ");
+                            nombre = partes[1];
+
+                            if (nombre.equals("")){
+
+                                salida.println("ERR Comando no válido");
+
+                            } else {
+
+                                jugadorIdentificado = true;
+
+                                salida.println("OK Hola, " + nombre);
+                            }
+
+                        } else {
+
+                            salida.println("ERR Identificate con HOLA");
+                        }
+
+                    } else {
+
+                        if (mensajes.equalsIgnoreCase("ADIOS")){
+                            
+                            salida.println("OK Hasta luego");
+
+                            break;
+
+                        } else if (mensajes.equalsIgnoreCase("RECORD")){
+
+                            salida.println(Server.consultarRecord());
+
+                        } else {
+
+                            int numeroRecibido;
+
+                            try {
+                                
+                                numeroRecibido = Integer.parseInt(mensajes);
+
+                            } catch (NumberFormatException e){
+
+                                salida.println("ERR Comando no válido");
+
+                                continue;
+                            }
+
+                            if (numeroRecibido < 1 || numeroRecibido > 100){
+
+                            salida.println("ERR Comando no válido");
+
+                            continue;
+                        }
+
+                            intentos ++;
+
+                            if (numeroRecibido < numSecreto){
+
+                            salida.println("MAYOR");
+
+                       
+                            } else if (numeroRecibido > numSecreto) {
+
+                                salida.println("MENOR");
+
+                            } else {
+
+                                Server.actualizarRecord(intentos, nombre);
+
+                                salida.println("ACIERTO en " + intentos + " intentos");
+
+                                break;
+                            }
+
+                    }
+                }
+
+            }
+            
+            conexion.close();
+
+        } catch (IOException e){}
+    }
 }

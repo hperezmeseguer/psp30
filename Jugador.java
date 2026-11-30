@@ -17,6 +17,9 @@ public class Jugador {
 
         this.conexion = conexion;
         this.random = random;
+        this.numSecreto = random.nextInt(100) + 1;
+        this.intentos = 0;
+        this.nombre = "";
     }
     
 }

@@ -1,0 +1,22 @@
+import java.util.Random;
+import java.net.Socket;
+import java.io.BufferedReader;
+import java.io.PrintWriter;
+import java.io.InputStreamReader;
+import java.io.IOException;
+
+public class Jugador {
+
+    public Socket conexion;
+    public Random random;
+    public int numSecreto;
+    public int intentos;
+    public String nombre;
+    
+    public Jugador(Socket conexion, Random random){
+
+        this.conexion = conexion;
+        this.random = random;
+    }
+    
+}

@@ -1,3 +1,4 @@
+
 import java.net.Socket;
 import java.io.BufferedReader;
 import java.io.PrintWriter;
@@ -13,37 +14,61 @@ public class Cliente {
 
             // Flujo para recibir mensajes del servidor
             BufferedReader entrada = new BufferedReader(new InputStreamReader(conexion.getInputStream()));
-            
-            // Flujo para mandar mensajes del servidor
+
+            // Flujo para mandar mensajes al servidor
             PrintWriter salida = new PrintWriter(conexion.getOutputStream(), true);
 
             Scanner teclado = new Scanner(System.in);
 
-            //Variable que guarda el mensaje del usuario
+            // Variable que guarda el mensaje del usuario
             String mensaje = "";
 
-            //Variable que guarda la respuesta del server
+            // Variable que guarda la respuesta del servidor
             String respuesta = "";
 
-            // Bucle que pregunta al usuario el numero hasta que escriba salir
-            while (!respuesta.equalsIgnoreCase("OK Hasta luego") && !respuesta.startsWith("ACIERTO")) {
+            // Pedimos al jugador que se identifique
+            System.out.println("Identifícate con HOLA nombre:");
+            mensaje = teclado.nextLine();
 
-                System.out.println("Introduce un número entre 1 y 100 (o adios para salir):");
-                mensaje = teclado.nextLine();
+            // Enviamos el mensaje al servidor
+            salida.println(mensaje);
 
-                // Enviamos el mensaje al servidor
-                salida.println(mensaje);
+            // Esperamos y leemos la respuesta del servidor
+            respuesta = entrada.readLine();
 
-                // Esperamos y leemos la respuesta del servidor
-                respuesta = entrada.readLine();
+            if (respuesta != null) {
 
-                if (respuesta != null) {
+                System.out.println(respuesta);
 
-                    System.out.println(respuesta);
+            } else {
 
-                } else {
+                teclado.close();
+                return;
+            }
 
-                    break;
+            // Comprobamos si el jugador se ha identificado correctamente
+            if (respuesta.startsWith("OK Hola")) {
+
+                // Bucle que pregunta al usuario el número hasta que acierte o salga
+                while (!respuesta.equalsIgnoreCase("OK Hasta luego") && !respuesta.startsWith("ACIERTO")) {
+
+                    System.out.println("Introduce un número entre 1 y 100 (o ADIOS para salir):");
+                    mensaje = teclado.nextLine();
+
+                    // Enviamos el mensaje al servidor
+                    salida.println(mensaje);
+
+                    // Esperamos y leemos la respuesta del servidor
+                    respuesta = entrada.readLine();
+
+                    if (respuesta != null) {
+
+                        System.out.println(respuesta);
+
+                    } else {
+
+                        break;
+                    }
                 }
             }
 
@@ -55,7 +80,7 @@ public class Cliente {
         }
     }
 
-     public static void main(String[] args) {
+    public static void main(String[] args) {
 
         // Creamos el cliente
         Cliente cliente = new Cliente();

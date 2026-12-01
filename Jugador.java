@@ -140,8 +140,6 @@ public class Jugador extends Thread {
                             Server.actualizarRecord(intentos, nombre);
 
                             salida.println("ACIERTO en " + intentos + " intentos");
-
-                            break;
                         }
                     }
                 }

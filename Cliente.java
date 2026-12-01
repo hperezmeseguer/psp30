@@ -50,9 +50,9 @@ public class Cliente {
             if (respuesta.startsWith("OK Hola")) {
 
                 // Bucle que pregunta al usuario el número hasta que acierte o salga
-                while (!respuesta.equalsIgnoreCase("OK Hasta luego") && !respuesta.startsWith("ACIERTO")) {
+                while (!respuesta.equalsIgnoreCase("OK Hasta luego")) {
 
-                    System.out.println("Introduce un número entre 1 y 100 (o ADIOS para salir):");
+                    System.out.println("Introduce un número entre 1 y 100 (o ADIOS para salir o RECORD para comprobar el record):");
                     mensaje = teclado.nextLine();
 
                     // Enviamos el mensaje al servidor
